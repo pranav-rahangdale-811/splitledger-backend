@@ -1,18 +1,23 @@
 require("dotenv").config();
 const express = require("express");
 const mongoose = require("mongoose");
+const cors = require("cors");
 const Transaction = require("./models/Transactions");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Allows cross-origin requests from the frontend app
+app.use(cors());
+
+// Parse incoming JSON reauests bodies
 app.use(express.json());
 
 app.get("/health", (req, res) => {
     res.json({ status: "ok", message: "Backend server chal raha hai" });
 });
 
-// 1. To fetch all transactions (GET)
+//  To fetch all transactions (GET)
 // Fetch all transactions sorted from newest to oldest
 app.get("/api/transactions", async (req, res) => {
     try {
@@ -26,7 +31,7 @@ app.get("/api/transactions", async (req, res) => {
     }
 });
 
-// 2. To save new transaction (POST)
+//  To save new transaction (POST)
 app.post("/api/transactions", async (req, res) => {
     try {
         const { title, amount, type, splitCount} = req.body;
@@ -42,9 +47,16 @@ app.post("/api/transactions", async (req, res) => {
     }
 });
 
-// Update an existing transaction by ID
+
+// Update an existing transaction by ID (PUT)
 app.put("/api/transactions/:id", async (req, res) => {
     try {
+
+        // Validate MongoDB ObjectId before querying the database
+        if (!mongoose.isValidObjectId(req.params.id)) {
+            return res.status(400).json({ message: "Invalid transaction ID format"});
+        }
+
         const { title, amount, type, splitCount } = req.body;
         const updatedTransaction = await Transaction.findByIdAndUpdate(
             req.params.id,
@@ -63,9 +75,17 @@ app.put("/api/transactions/:id", async (req, res) => {
     }
 });
 
+
+
 // Delete an existing transaction by ID
 app.delete("/api/transactions/:id", async (req, res) => {
     try {
+
+        // Validate MongoDB ObjectId before querying the database
+        if (!mongoose.isValidObjectId(req.params.id)) {
+            return res.status(400).json({ message: "Invalid transaction ID format"});
+        }
+
         const deletedTransaction = await Transaction.findByIdAndDelete(req.params.id);
 
         // Return 404 if no document matches the given ID
@@ -92,5 +112,18 @@ async function startServer() {
         process.exit(1);
     }
 }
+
+// Handle unknown API routes with a clean 404 JSON response
+app.use((req, res) => {
+    res.status(404).json({ message: "Route not found" });
+});
+
+// Handle malformed JSON payloads and unexpected server errors
+app.use((err, req, res, next) => {
+    if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
+        return res.status(400).json({ message: "Invalid JSON payload" });
+    }
+    res.status(500).json({ message: "Internal server error", error: err.message });
+});
 
 startServer();
