@@ -3,6 +3,8 @@ const express = require("express");
 const cors = require("cors");
 const mongoose = require("mongoose");
 const transactionRoutes = require("./routes/transactionRoutes");
+const authRoutes = require("./routes/authRoutes");
+
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -11,8 +13,12 @@ const PORT = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.json());
 
+
 // Mount transaction routes
 app.use("/api/transactions", transactionRoutes);
+
+// Mount auth routes
+app.use("/api/auth", authRoutes);
 
 // Handle unknown API routes with a clean 404 JSON response
 app.use((req, res) => {
