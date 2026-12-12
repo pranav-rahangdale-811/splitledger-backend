@@ -64,12 +64,12 @@ const loginUser = async (req, res) => {
         // 3. Compare entered password with stored hash
         const isMatch = await bcrypt.compare(password, user.password);
         if (!isMatch) {
-            return registerUser.status(401).json({ message: "Invalid email or password" });
+            return res.status(401).json({ message: "Invalid email or password" });
         }
 
         // 4. Sign JWT token using user id and JWT_SECRET from .env
         const token = jwt.sign(
-            { id: user._id},
+            { id: user._id },
             process.env.JWT_SECRET,
             { expiresIn: "7d"}
         );
