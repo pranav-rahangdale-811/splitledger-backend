@@ -24,6 +24,17 @@ RESTful backend API for **LEDGER**, built with **Node.js**, **Express**, and **M
 ## Local Setup
 1. Clone and install dependencies:
    ```bash
-   git clone <your-backend-repo-url>
-   cd finance-backend
+   git clone [https://github.com/pranav-rahangdale-811/splitledger-backend.git](https://github.com/pranav-rahangdale-811/splitledger-backend.git)
+   cd splitledger-backend
    npm install
+   ```
+2. Create a `.env` file in the root folder:
+   ```env
+   PORT=3000
+   MONGO_URI=your_mongodb_connection_string
+   JWT_SECRET=your_jwt_secret
+   ```
+3. Run the server:
+   ```bash
+   npm run dev
+   ```
